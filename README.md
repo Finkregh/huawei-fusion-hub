@@ -13,6 +13,11 @@
 
 A [Home Assistant](https://www.home-assistant.io/) integration that aggregates data from up to three Huawei solar monitoring integrations — **Huawei Solar** (local Modbus), **FusionSolar** (Kiosk/OpenAPI) and **FusionSolarPlus** — into a single, stable set of `sensor.hf_hub_*` entities with automatic priority-based failover.
 
+> [!WARNING]
+> **Do not migrate to FusionSolarPlus v3 yet.** FusionSolarPlus 3.0.0 changes the device models and unique IDs this integration uses to recognise its entities. After the migration many hub sensors lose FusionSolarPlus as a source, even if you keep your entity IDs; with the new v3 entity names, a few can read the wrong entity. Huawei Solar and FusionSolar sources are not affected.
+>
+> Stay on FusionSolarPlus 2.3.6 until a compatible release of Huawei Fusion Hub is out. If you have already updated but **not** confirmed the migration under **Settings → Repairs**, reinstall 2.3.6 from HACS (**Redownload**, then pick the version) and restart Home Assistant. If you have already migrated, going back requires a backup made before the migration.
+
 > **Why this exists:** the local Modbus connection ([Huawei Solar](https://github.com/wlcrs/huawei_solar)) is the most reactive and accurate source, but occasionally drops. The cloud sources ([FusionSolar](https://github.com/tijsverkoyen/HomeAssistant-FusionSolar), [FusionSolarPlus](https://github.com/JortvanSchijndel/FusionSolarPlus)) are more resilient but slower. This hub sits in front of all three and always serves the best available value — so your automations keep running regardless of which source is up.
 
 ---
