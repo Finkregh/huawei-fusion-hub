@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Support for FusionSolarPlus v3. Device roles are inferred from the generated entity-key signatures (no plant names, serial numbers or hardware models), and both the v2 numeric signal ids and the v3 semantic keys are mapped with role-scoped matching so EMMA, Power Sensor, backup-box and inverter entities can never satisfy each other's fallback.
+- A repair issue appears while legacy FusionSolarPlus v2 config entries are still waiting for the FusionSolarPlus v2-to-v3 migration.
+- A repair issue lists Hub entities that no configured source can feed anymore (for example fields FusionSolarPlus v3 no longer publishes) and offers to remove those stale registry entries or ignore the issue, without deleting anything automatically.
+
+### Fixed
+
+- Restored FusionSolarPlus v3 coverage for battery system and module/pack sensors, EMMA configuration and realtime meter sensors, plant income/self-consumption sensors, inverter semantic keys and device-less migrated entities. Wrong FSP fallback matches that could read EMMA or SmartGuard values for inverter sensors are gone.
+- Documented that FusionSolarPlus v3's `flow_battery_power` follows the Home Assistant sign convention (charging negative) and is passed through unchanged.
+
 ## [0.11.2] - 2026-11-28
 
 ### Fixed

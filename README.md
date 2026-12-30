@@ -13,11 +13,6 @@
 
 A [Home Assistant](https://www.home-assistant.io/) integration that aggregates data from up to three Huawei solar monitoring integrations — **Huawei Solar** (local Modbus), **FusionSolar** (Kiosk/OpenAPI) and **FusionSolarPlus** — into a single, stable set of `sensor.hf_hub_*` entities with automatic priority-based failover.
 
-> [!WARNING]
-> **Do not migrate to FusionSolarPlus v3 yet.** FusionSolarPlus 3.0.0 changes the device models and unique IDs this integration uses to recognise its entities. After the migration many hub sensors lose FusionSolarPlus as a source, even if you keep your entity IDs; with the new v3 entity names, a few can read the wrong entity. Huawei Solar and FusionSolar sources are not affected.
->
-> Stay on FusionSolarPlus 2.3.6 until a compatible release of Huawei Fusion Hub is out. If you have already updated but **not** confirmed the migration under **Settings → Repairs**, reinstall 2.3.6 from HACS (**Redownload**, then pick the version) and restart Home Assistant. If you have already migrated, going back requires a backup made before the migration.
-
 > **Why this exists:** the local Modbus connection ([Huawei Solar](https://github.com/wlcrs/huawei_solar)) is the most reactive and accurate source, but occasionally drops. The cloud sources ([FusionSolar](https://github.com/tijsverkoyen/HomeAssistant-FusionSolar), [FusionSolarPlus](https://github.com/JortvanSchijndel/FusionSolarPlus)) are more resilient but slower. This hub sits in front of all three and always serves the best available value — so your automations keep running regardless of which source is up.
 
 ---
@@ -26,7 +21,7 @@ A [Home Assistant](https://www.home-assistant.io/) integration that aggregates d
 
 - This integration **does not communicate directly** with your inverter or any cloud service. It only reads entity states already published in Home Assistant by the source integrations — zero extra polling.
 - At least one of the three source integrations must be installed and configured. The hub works with any combination of one, two or all three.
-- Entity discovery is **language-independent**: matching is done on registry `unique_id` values (register names for Huawei Solar, numeric signal ids for FusionSolarPlus, sensor ids for FusionSolar), so the hub works regardless of your Home Assistant language or any renamed entities.
+- Entity discovery is **language-independent**: matching is done on registry `unique_id` values (register names for Huawei Solar, role-inferred keys for FusionSolarPlus (v2 numeric signal ids and v3 semantic keys), sensor ids for FusionSolar), so the hub works regardless of your Home Assistant language or any renamed entities.
 - Unofficial project, not affiliated with Huawei Technologies Co., Ltd.
 
 ---
@@ -109,6 +104,33 @@ If you are switching from the source integrations to Huawei Fusion Hub in the En
 This procedure renames the existing `statistic_id` entries in the Home Assistant database so the Energy Dashboard sees the hub entities as having the full history from the original source entities. It requires direct SQLite access and is intended for advanced users. If you are not comfortable working with databases from the command line, do not attempt this procedure — start fresh with the hub entities and let the Energy Dashboard build new statistics over time. In any case, the author assumes no responsibility for data loss or any other damage.
 
 ---
+
+## FusionSolarPlus v3
+
+Huawei Fusion Hub supports both FusionSolarPlus v2 and v3. v3 changed the
+Home Assistant device models from generic types (`Inverter`, `Battery`,
+`Power Sensor`, `Plant`, `SmartAssistant`) to hardware models and renamed
+most unique IDs from numeric signal ids to semantic keys
+(`Inverter:inverter_rated_power`, `Battery:module_1_bp_1_voltage`, …). The hub
+therefore infers each FusionSolarPlus device's role from the shape of the
+entity keys generated for it, then matches the role-scoped key patterns. No
+plant names, serial numbers or hardware model strings are used.
+
+**Upgrading from FusionSolarPlus v2:**
+
+- Complete the FusionSolarPlus v2-to-v3 migration under **Settings →
+  Repairs** first (leave **Keep my existing Entity IDs** enabled). The hub
+  keeps reading v2 entries normally and raises a repair if legacy v2 entries
+  are still waiting to be migrated.
+- After the migration, some old Hub entities may have no source anymore
+  because v3 stopped publishing some unit/pack identity fields (e.g. unit
+  serial numbers and software versions). **Settings → Repairs** lists those
+  entities and offers either to remove the stale Hub entity registry entries
+  or to ignore the issue; nothing is deleted automatically.
+- FusionSolarPlus v3's plant **Energy Flow Battery Power** now follows the
+  Home Assistant battery convention: charging is negative and discharging is
+  positive. Huawei Fusion Hub passes that sign through unchanged; adjust
+  templates or dashboards that reversed it for v2.
 
 ## Exposed entities
 
