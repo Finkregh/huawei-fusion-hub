@@ -40,7 +40,7 @@ class HubNumberProxy(HubControlProxyBase, NumberEntity):
             return None
         try:
             return float(self.hass.states.get(entity_id).state)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return None
 
     @property

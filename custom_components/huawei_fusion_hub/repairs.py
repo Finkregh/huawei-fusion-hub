@@ -26,11 +26,15 @@ from .const import (
     DOMAIN,
     ISSUE_DISABLED_FALLBACK_ENTITIES,
     ISSUE_DISABLED_SOURCE_ENTITIES,
+    ISSUE_FSP_V2_MIGRATION,
+    ISSUE_STALE_HUB_ENTITIES,
 )
 
 FIXABLE_ISSUES = (
     ISSUE_DISABLED_SOURCE_ENTITIES,
     ISSUE_DISABLED_FALLBACK_ENTITIES,
+    ISSUE_STALE_HUB_ENTITIES,
+    ISSUE_FSP_V2_MIGRATION,
 )
 
 
@@ -45,7 +49,7 @@ class EnableDisabledEntitiesFlow(RepairsFlow):
     ) -> data_entry_flow.FlowResult:
         """Show what would be enabled, with the two choices."""
         placeholders: dict[str, str] = {}
-        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, self.issue_id)
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, _issue_id(self))
         if issue is not None and issue.translation_placeholders:
             placeholders.update(issue.translation_placeholders)
         placeholders["count"] = str(len(self._entity_ids))
@@ -73,8 +77,17 @@ class EnableDisabledEntitiesFlow(RepairsFlow):
         self, user_input: dict[str, str] | None = None
     ) -> data_entry_flow.FlowResult:
         """Ignore the issue, the same as Ignore on a non-fixable one."""
-        ir.async_ignore_issue(self.hass, DOMAIN, self.issue_id, True)
+        ir.async_ignore_issue(self.hass, DOMAIN, _issue_id(self), True)
         return self.async_abort(reason="issue_ignored")
+
+
+def _issue_id(flow: RepairsFlow) -> str | None:
+    """Return the issue id set by HA, falling back to the flow context."""
+    issue_id = getattr(flow, "issue_id", None)
+    if issue_id:
+        return issue_id
+    context = getattr(flow, "context", None) or {}
+    return context.get("issue_id")
 
 
 def _split(value: str | None) -> list[str]:
@@ -83,14 +96,85 @@ def _split(value: str | None) -> list[str]:
     return [line.strip() for line in value.splitlines() if line.strip()]
 
 
+class IgnoreOnlyFlow(RepairsFlow):
+    """Show an informational repair whose only action is to ignore it."""
+
+    async def async_step_init(
+        self, user_input: dict[str, str] | None = None
+    ) -> data_entry_flow.FlowResult:
+        placeholders: dict[str, str] = {}
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, _issue_id(self))
+        if issue is not None and issue.translation_placeholders:
+            placeholders.update(issue.translation_placeholders)
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["ignore"],
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_ignore(
+        self, user_input: dict[str, str] | None = None
+    ) -> data_entry_flow.FlowResult:
+        ir.async_ignore_issue(self.hass, DOMAIN, _issue_id(self), True)
+        return self.async_abort(reason="issue_ignored")
+
+
+class RemoveStaleHubEntitiesFlow(RepairsFlow):
+    """Remove hub registry entries that no source can provide anymore."""
+
+    def __init__(self, data: dict[str, str]) -> None:
+        self._entity_ids = _split(data.get("entities"))
+
+    async def async_step_init(
+        self, user_input: dict[str, str] | None = None
+    ) -> data_entry_flow.FlowResult:
+        placeholders: dict[str, str] = {}
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, _issue_id(self))
+        if issue is not None and issue.translation_placeholders:
+            placeholders.update(issue.translation_placeholders)
+        placeholders["count"] = str(len(self._entity_ids))
+        placeholders["entities"] = "\n".join(
+            f"- `{entity_id}`" for entity_id in self._entity_ids
+        )
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["remove", "ignore"],
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_remove(
+        self, user_input: dict[str, str] | None = None
+    ) -> data_entry_flow.FlowResult:
+        registry = er.async_get(self.hass)
+        for entity_id in self._entity_ids:
+            if registry.async_get(entity_id) is not None:
+                registry.async_remove(entity_id)
+        return self.async_create_entry(data={})
+
+    async def async_step_ignore(
+        self, user_input: dict[str, str] | None = None
+    ) -> data_entry_flow.FlowResult:
+        ir.async_ignore_issue(self.hass, DOMAIN, _issue_id(self), True)
+        return self.async_abort(reason="issue_ignored")
+
+
 async def async_create_fix_flow(
     hass: HomeAssistant,
     issue_id: str,
     data: dict[str, str | int | float | None] | None,
 ) -> RepairsFlow:
     """Return the flow for an issue of this integration."""
-    if issue_id in FIXABLE_ISSUES:
+    if issue_id in (
+        ISSUE_DISABLED_SOURCE_ENTITIES,
+        ISSUE_DISABLED_FALLBACK_ENTITIES,
+    ):
         return EnableDisabledEntitiesFlow(
             {key: str(value) for key, value in (data or {}).items()}
         )
+    if issue_id == ISSUE_STALE_HUB_ENTITIES:
+        return RemoveStaleHubEntitiesFlow(
+            {key: str(value) for key, value in (data or {}).items()}
+        )
+    if issue_id == ISSUE_FSP_V2_MIGRATION:
+        return IgnoreOnlyFlow()
     return ConfirmRepairFlow()

@@ -39,21 +39,26 @@ from .const import (
     DEFAULT_BATTERY_CAPACITY,
     DEFAULT_DERIVED_SENSORS,
     DEFAULT_RESERVE_SOC,
+    DERIVED_KEYS,
     DEVICE_NAMES,
     DOMAIN,
+    ENTITY_PREFIX,
     ISSUE_DISABLED_FALLBACK_ENTITIES,
     ISSUE_DISABLED_SOURCE_ENTITIES,
+    ISSUE_STALE_HUB_ENTITIES,
     KEY_BATTERY_CAPACITY,
     KEY_BATTERY_POWER,
     KEY_BATTERY_SOC,
     SIGNAL_CONTROLS_CHANGED,
     SIGNAL_NEW_KEYS,
+    SOURCE_FUSION_SOLAR_PLUS,
     SOURCE_NAMES,
     SOURCE_OFFLINE_THRESHOLD,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
 from .derived import BatteryRuntimeEstimator
+from .fsp import build_fsp_role_map, classify_fsp_orphan_unique_id
 from .mapping import (
     CONTROL_DEFS,
     SENSOR_DEFS,
@@ -73,7 +78,7 @@ def _as_float(resolved) -> float | None:
         return None
     try:
         return float(resolved.value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
 
 
@@ -293,17 +298,28 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         )
 
         # index registry entries by platform (source domain),
-        # each entry paired with its device model (for FSP disambiguation)
+        # each entry paired with its device model (for FSP disambiguation).
+        # FusionSolarPlus v3 replaced the v2 device-type models with
+        # hardware models, so derive each FSP device's role from the shape
+        # of its generated unique_id keys instead.
+        fsp_roles = self._fsp_role_map(registry, device_registry)
         by_source: dict[str, list[tuple[er.RegistryEntry, str]]] = {
             s: [] for s in self.priority
         }
         for entity in registry.entities.values():
             if entity.platform in by_source and entity.domain == "sensor":
-                model = ""
-                if entity.device_id:
-                    device = device_registry.async_get(entity.device_id)
-                    if device and device.model:
-                        model = device.model
+                if entity.platform == SOURCE_FUSION_SOLAR_PLUS:
+                    model = (
+                        fsp_roles.get(entity.device_id)
+                        or classify_fsp_orphan_unique_id(entity.unique_id)
+                        or ""
+                    )
+                else:
+                    model = ""
+                    if entity.device_id:
+                        device = device_registry.async_get(entity.device_id)
+                        if device and device.model:
+                            model = device.model
                 by_source[entity.platform].append((entity, model))
 
         # entity_id -> disabled_by, for the report after matching
@@ -342,11 +358,18 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                     entity.platform in by_source_ctl
                     and entity.domain in CONTROL_DOMAINS
                 ):
-                    model = ""
-                    if entity.device_id:
-                        device = device_registry.async_get(entity.device_id)
-                        if device and device.model:
-                            model = device.model
+                    if entity.platform == SOURCE_FUSION_SOLAR_PLUS:
+                        model = (
+                            fsp_roles.get(entity.device_id)
+                            or classify_fsp_orphan_unique_id(entity.unique_id)
+                            or ""
+                        )
+                    else:
+                        model = ""
+                        if entity.device_id:
+                            device = device_registry.async_get(entity.device_id)
+                            if device and device.model:
+                                model = device.model
                     by_source_ctl[entity.platform].append((entity, model))
             for control_def in CONTROL_DEFS:
                 per_source: dict[str, str] = {}
@@ -366,12 +389,34 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             disabled_by,
         )
         self._report_disabled_candidates()
+        self._report_stale_entities(registry)
 
         _LOGGER.debug(
             "Discovery result: %d sensors, %d controls",
             len(self.candidates),
             len(self.control_candidates),
         )
+
+    def _fsp_role_map(self, registry, device_registry) -> dict[str | None, str | None]:
+        """Infer one FusionSolarPlus role per FSP device from its entity keys."""
+        records = []
+        for entity in registry.entities.values():
+            if entity.platform != SOURCE_FUSION_SOLAR_PLUS or entity.domain != "sensor":
+                continue
+            device = (
+                device_registry.async_get(entity.device_id)
+                if entity.device_id
+                else None
+            )
+            records.append(
+                (
+                    entity.device_id,
+                    entity.unique_id,
+                    device.model if device else None,
+                    device.identifiers if device else None,
+                )
+            )
+        return build_fsp_role_map(records)
 
     @staticmethod
     def _match(
@@ -386,12 +431,23 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         "-pattern" (case-insensitive). "Model:pattern" syntax restricts
         the match to entities whose device model equals Model (needed
         for FusionSolarPlus, which reuses numeric signal ids across
-        device types). When both the definition and the registry entry
-        declare a device class, they must agree.
+        device types; for FSP v3 the "model" is the role inferred from
+        the generated unique_id keys). When both the definition and the
+        registry entry declare a device class, they must agree.
 
         Layer 2 (fallback): same logic against object_ids, for older
-        source versions with different unique_id schemes.
+        source versions with different unique_id schemes. For FSP the
+        fallback is restricted to the roles named by that definition's
+        unique_id patterns, so a legacy entity ID on another device type
+        (for example EMMA phase A voltage) can never satisfy an inverter
+        sensor.
         """
+
+        allowed_roles = {
+            raw_pattern.partition(":")[0].lower()
+            for raw_pattern in sensor_def.matchers.get(source, [])
+            if ":" in raw_pattern
+        }
 
         def _find(patterns: list[str], attr: str) -> str | None:
             for raw_pattern in patterns:
@@ -402,7 +458,15 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                 pattern = pattern.lower()
                 matches: list[tuple[int, str]] = []
                 for entity, model in entities:
-                    if model_req and not model.lower().startswith(model_req.lower()):
+                    if model_req:
+                        if not model.lower().startswith(model_req.lower()):
+                            continue
+                    elif (
+                        attr == "object_id"
+                        and source == SOURCE_FUSION_SOLAR_PLUS
+                        and allowed_roles
+                        and model.lower() not in allowed_roles
+                    ):
                         continue
                     if attr == "unique_id":
                         haystack = (entity.unique_id or "").lower()
@@ -577,6 +641,58 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             learn_more_url=(
                 "https://github.com/giorgioparri/huawei-fusion-hub"
                 "#disabled-source-entities"
+            ),
+        )
+
+    def _report_stale_entities(self, registry) -> None:
+        """Raise a repair for hub entities no configured source can feed.
+
+        FusionSolarPlus v3 stopped publishing some values the hub used to
+        map (for example unit/pack serial numbers and firmware versions).
+        After the upgrade the affected hub registry entries remain, enabled
+        but permanently unavailable. List them so the user can remove the
+        dead entities or ignore the issue; never delete anything silently.
+        """
+        if SOURCE_FUSION_SOLAR_PLUS not in self.priority:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_STALE_HUB_ENTITIES)
+            return
+
+        stale = sorted(
+            entity.entity_id
+            for entity in er.async_entries_for_config_entry(
+                registry, self.entry.entry_id
+            )
+            if entity.domain == "sensor"
+            and entity.disabled_by is None
+            and entity.unique_id.startswith(f"{ENTITY_PREFIX}_")
+            and (key := entity.unique_id[len(ENTITY_PREFIX) + 1 :])
+            in SENSOR_DEFS_BY_KEY
+            and key not in DERIVED_KEYS
+            and key not in self.candidates
+        )
+        if not stale:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_STALE_HUB_ENTITIES)
+            return
+
+        _LOGGER.warning(
+            "%d hub entity/entities have no source after FusionSolarPlus v3: %s",
+            len(stale),
+            ", ".join(stale),
+        )
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            ISSUE_STALE_HUB_ENTITIES,
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_STALE_HUB_ENTITIES,
+            data={"entities": "\n".join(stale)},
+            translation_placeholders={
+                "count": str(len(stale)),
+                "entities": "\n".join(f"- `{item}`" for item in stale),
+            },
+            learn_more_url=(
+                "https://github.com/giorgioparri/huawei-fusion-hub#fusionsolarplus-v3"
             ),
         )
 
@@ -804,7 +920,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         raw = state.state
         try:
             value = float(raw)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return raw  # non-numeric passthrough (e.g. status strings)
 
         src_unit = state.attributes.get("unit_of_measurement")

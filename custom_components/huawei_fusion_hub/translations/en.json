@@ -140,6 +140,41 @@
           "issue_ignored": "Issue ignored."
         }
       }
+    },
+    "fsp_v2_migration_pending": {
+      "title": "FusionSolarPlus v3 migration is pending",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Complete the FusionSolarPlus migration",
+            "description": "Huawei Fusion Hub found {count} legacy FusionSolarPlus v2 config entry/entries that cannot load until the migration is completed.\n\nOpen **Settings > Repairs**, find the FusionSolarPlus v2-to-v3 migration, and complete it. Leave **Keep my existing Entity IDs** enabled. Huawei Fusion Hub keeps reading FusionSolarPlus once the v3 plant entry is loaded.\n\n{entries}\n\nChoose **Ignore** to hide this issue; no values are changed.",
+            "menu_options": {
+              "ignore": "Ignore"
+            }
+          }
+        },
+        "abort": {
+          "issue_ignored": "Issue ignored."
+        }
+      }
+    },
+    "stale_hub_entities": {
+      "title": "Hub entities have no source after the upgrade",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Remove {count} Hub entities with no source?",
+            "description": "These {count} Huawei Fusion Hub entities no longer have a source entity from any configured source. This commonly happens after upgrading FusionSolarPlus to v3, which stopped publishing some old device and battery identity fields:\n\n{entities}\n\nThe entities remain enabled but permanently unavailable. **Remove the entities** deletes only these Huawei Fusion Hub entity registry entries (automations, dashboards or history that reference them need updating); **Ignore** hides this issue and changes nothing.",
+            "menu_options": {
+              "remove": "Remove the entities",
+              "ignore": "Ignore"
+            }
+          }
+        },
+        "abort": {
+          "issue_ignored": "Issue ignored."
+        }
+      }
     }
   },
   "entity": {

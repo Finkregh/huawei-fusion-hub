@@ -42,3 +42,5 @@ jobs:
         run: python tests/test_mapping_units.py
       - name: Run disabled-entity report tests
         run: python tests/test_disabled_candidates.py
+      - name: Run FusionSolarPlus v3 tests
+        run: python tests/test_fsp_v3.py

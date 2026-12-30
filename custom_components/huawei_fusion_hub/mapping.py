@@ -198,7 +198,8 @@ def _build() -> list[HubSensorDef]:
     # fmt: off
     # ---------------- Inverter ----------------
     d(_def("inverter_rated_power", "Rated power", DI, "power",
-           hs="rated_power", fsp=f"{INV}:10006", diagnostic=True))
+           hs="rated_power", fsp=[f"{INV}:10006", f"{INV}:inverter_rated_power"],
+           diagnostic=True))
     d(_def("inverter_p_max", "P max", DI, "power", hs="p_max", diagnostic=True))
     d(_def("pv_input_power", "PV input power", DI, "power",
            hs=["input_power", "pv_output_power"],
@@ -214,58 +215,69 @@ def _build() -> list[HubSensorDef]:
            hs="line_voltage_c_a",
            fs=[f"{FS_RINV}:ca_u", f"{FS_SINV}:ca_u"]))
     d(_def("inverter_phase_a_voltage", "Phase A voltage", DI, "voltage",
-           hs="phase_a_voltage", fsp=[f"{INV}:10011", f"{INV}:10008"],
+           hs="phase_a_voltage",
+           fsp=[f"{INV}:10011", f"{INV}:10008",
+                f"{INV}:phase_a_voltage", f"{INV}:grid_voltage"],
            fs=[f"{FS_RINV}:a_u", f"{FS_SINV}:a_u"]))
     d(_def("inverter_phase_b_voltage", "Phase B voltage", DI, "voltage",
-           hs="phase_b_voltage", fsp=f"{INV}:10012",
+           hs="phase_b_voltage", fsp=[f"{INV}:10012", f"{INV}:phase_b_voltage"],
            fs=[f"{FS_RINV}:b_u", f"{FS_SINV}:b_u"]))
     d(_def("inverter_phase_c_voltage", "Phase C voltage", DI, "voltage",
-           hs="phase_c_voltage", fsp=f"{INV}:10013",
+           hs="phase_c_voltage", fsp=[f"{INV}:10013", f"{INV}:phase_c_voltage"],
            fs=[f"{FS_RINV}:c_u", f"{FS_SINV}:c_u"]))
     d(_def("inverter_phase_a_current", "Phase A current", DI, "current",
-           hs="phase_a_current", fsp=f"{INV}:10014",
+           hs="phase_a_current",
+           fsp=[f"{INV}:10014", f"{INV}:grid_phase_a_current"],
            fs=[f"{FS_RINV}:a_i", f"{FS_SINV}:a_i"]))
     d(_def("inverter_phase_b_current", "Phase B current", DI, "current",
-           hs="phase_b_current", fsp=f"{INV}:10015",
+           hs="phase_b_current",
+           fsp=[f"{INV}:10015", f"{INV}:grid_phase_b_current"],
            fs=[f"{FS_RINV}:b_i", f"{FS_SINV}:b_i"]))
     d(_def("inverter_phase_c_current", "Phase C current", DI, "current",
-           hs="phase_c_current", fsp=f"{INV}:10016",
+           hs="phase_c_current",
+           fsp=[f"{INV}:10016", f"{INV}:grid_phase_c_current"],
            fs=[f"{FS_RINV}:c_i", f"{FS_SINV}:c_i"]))
     d(_def("inverter_day_active_power_peak", "Day active power peak", DI, "power",
            hs="day_active_power_peak"))
     d(_def("pv_active_power", "PV active power", DI, "power",
-           hs="active_power", fsp=f"{INV}:10018",
+           hs="active_power", fsp=[f"{INV}:10018", f"{INV}:active_power"],
            fs=[f"{FS_RINV}:active_power", f"{FS_SINV}:active_power"]))
     d(_def("inverter_reactive_power", "Reactive power", DI, "reactive",
-           hs="reactive_power", fsp=f"{INV}:10019",
+           hs="reactive_power",
+           fsp=[f"{INV}:10019", f"{INV}:output_reactive_power"],
            fs=[f"{FS_RINV}:reactive_power", f"{FS_SINV}:reactive_power"]))
     d(_def("inverter_power_factor", "Power factor", DI, "pf",
-           hs="power_factor", fsp=f"{INV}:10020",
+           hs="power_factor", fsp=[f"{INV}:10020", f"{INV}:power_factor"],
            fs=[f"{FS_RINV}:power_factor", f"{FS_SINV}:power_factor"]))
     d(_def("inverter_grid_frequency", "Grid frequency", DI, "freq",
-           hs="grid_frequency", fsp=f"{INV}:10021",
+           hs="grid_frequency", fsp=[f"{INV}:10021", f"{INV}:grid_frequency"],
            fs=[f"{FS_RINV}:elec_freq", f"{FS_SINV}:elec_freq"]))
     d(_def("inverter_efficiency", "Efficiency", DI, "percent",
-           hs="efficiency", icon="mdi:percent",
+           hs="efficiency", fsp=f"{INV}:inverter_efficiency", icon="mdi:percent",
            fs=[f"{FS_RINV}:efficiency", f"{FS_SINV}:efficiency"]))
     d(_def("inverter_temperature", "Temperature", DI, "temp",
-           hs="internal_temperature", fsp=f"{INV}:10023",
+           hs="internal_temperature",
+           fsp=[f"{INV}:10023", f"{INV}:internal_temperature"],
            fs=[f"{FS_RINV}:temperature", f"{FS_SINV}:temperature"]))
     d(_def("inverter_insulation_resistance", "Insulation resistance", DI,
-           "resistance", hs="insulation_resistance", fsp=f"{INV}:10024",
+           "resistance", hs="insulation_resistance",
+           fsp=[f"{INV}:10024", f"{INV}:insulation_resistance"],
            icon="mdi:omega", diagnostic=True))
     d(_def("inverter_status", "Status", DI, "text",
-           hs="device_status", fsp=f"{INV}:10025", icon="mdi:power-settings",
+           hs="device_status", fsp=[f"{INV}:10025", f"{INV}:inverter_status"],
+           icon="mdi:power-settings",
            fs=[f"{FS_RINV}:inverter_state", f"{FS_SINV}:inverter_state"], diagnostic=True))
     d(_def("inverter_startup_time", "Last startup time", DI, "text",
-           hs="startup_time", fsp=f"{INV}:10027", icon="mdi:clock-start",
+           hs="startup_time", fsp=[f"{INV}:10027", f"{INV}:inverter_startup_time"],
+           icon="mdi:clock-start",
            fs=[f"{FS_RINV}:open_time", f"{FS_SINV}:open_time"], diagnostic=True))
     d(_def("inverter_shutdown_time", "Last shutdown time", DI, "text",
-           hs="shutdown_time", fsp=f"{INV}:10028", icon="mdi:clock-end",
+           hs="shutdown_time", fsp=[f"{INV}:10028", f"{INV}:inverter_shutdown_time"],
+           icon="mdi:clock-end",
            fs=[f"{FS_RINV}:close_time", f"{FS_SINV}:close_time"], diagnostic=True))
     d(_def("inverter_yield_total", "Yield total", DI, "energy",
            hs=["accumulated_yield_energy", "inverter_total_energy_yield"],
-           fsp=f"{INV}:10029",
+           fsp=[f"{INV}:10029", f"{INV}:cumulative_energy"],
            fs=[f"{FS_RINV}:total_cap", f"{FS_SINV}:total_cap"]))
     d(_def("inverter_total_dc_input_energy", "Total DC input energy", DI,
            "energy", hs="total_dc_input_power"))
@@ -276,7 +288,7 @@ def _build() -> list[HubSensorDef]:
            hs="hourly_yield_energy"))
     d(_def("inverter_yield_today", "Yield today", DI, "energy",
            hs=["daily_yield_energy", "inverter_energy_yield_today"],
-           fsp=f"{INV}:10032",
+           fsp=[f"{INV}:10032", f"{INV}:daily_energy"],
            fs=[f"{FS_RINV}:day_cap", f"{FS_SINV}:day_cap"]))
     d(_def("inverter_yield_month", "Yield this month", DI, "energy",
            hs="monthly_yield_energy"))
@@ -285,76 +297,99 @@ def _build() -> list[HubSensorDef]:
     d(_def("inverter_state_1", "State 1", DI, "text", hs="state_1",
            icon="mdi:state-machine", diagnostic=True))
     d(_def("inverter_output_mode", "Output mode", DI, "text",
-           fsp=f"{INV}:21029", icon="mdi:sine-wave", diagnostic=True))
+           fsp=[f"{INV}:21029", f"{INV}:output_mode"],
+           icon="mdi:sine-wave", diagnostic=True))
     for n, (v, c, p) in {1: ("11001", "11002", "11003"),
                          2: ("11004", "11005", "11006")}.items():
         d(_def(f"pv_{n}_voltage", f"PV string {n} voltage", DI, "voltage",
-               hs=f"pv_0{n}_voltage", fsp=f"{INV}:{v}",
+               hs=f"pv_0{n}_voltage",
+               fsp=[f"{INV}:{v}", f"{INV}:pv{n}_voltage"],
                fs=[f"{FS_RINV}:pv{n}_u", f"{FS_SINV}:pv{n}_u"]))
         d(_def(f"pv_{n}_current", f"PV string {n} current", DI, "current",
-               hs=f"pv_0{n}_current", fsp=f"{INV}:{c}",
+               hs=f"pv_0{n}_current",
+               fsp=[f"{INV}:{c}", f"{INV}:pv{n}_current"],
                fs=[f"{FS_RINV}:pv{n}_i", f"{FS_SINV}:pv{n}_i"]))
         d(_def(f"pv_{n}_power", f"PV string {n} power", DI, "power",
-               fsp=f"{INV}:{p}", icon="mdi:solar-panel"))
+               fsp=[f"{INV}:{p}", f"{INV}:pv{n}_power"],
+               icon="mdi:solar-panel"))
 
     # ---------------- Power Meter ----------------
     d(_def("meter_status", "Status", DM, "text",
-           hs="meter_status", fsp=f"{PWS}:10001", icon="mdi:meter-electric",
+           hs="meter_status",
+           fsp=[f"{PWS}:10001", f"{PWS}:meter_status"],
+           icon="mdi:meter-electric",
            fs=[f"{FS_PWS}:meter_status"], diagnostic=True))
     d(_def("meter_active_power", "Active power", DM, "power",
            hs="power_meter_active_power",
            fsp=[f"{PWS}:10004", f"{PWS}:11207", f"{PWS}:2101271",
-                f"{EMMA}:11207"],
+                f"{EMMA}:11207", f"{PWS}:active_power",
+                f"{PWS}:dtsu_active_power", f"{EMMA}:active_power"],
            icon="mdi:transmission-tower",
            fs=[f"{FS_PWS}:active_power", f"{FS_GM}:active_power"]))
     d(_def("meter_reactive_power", "Reactive power", DM, "reactive",
            hs="power_meter_reactive_power",
            fsp=[f"{PWS}:10005", f"{PWS}:11208", f"{PWS}:2101272",
-                f"{EMMA}:11208"],
+                f"{EMMA}:11208", f"{PWS}:reactive_power",
+                f"{PWS}:dtsu_reactive_power", f"{EMMA}:reactive_power"],
            fs=[f"{FS_PWS}:reactive_power", f"{FS_GM}:reactive_power"]))
     d(_def("meter_power_factor", "Power factor", DM, "pf",
            hs="active_grid_power_factor",
            fsp=[f"{PWS}:10006", f"{PWS}:10014", f"{PWS}:2101280",
-                f"{EMMA}:10014"],
+                f"{EMMA}:10014", f"{PWS}:power_factor", f"{EMMA}:power_factor"],
            fs=[f"{FS_PWS}:power_factor", f"{FS_GM}:power_factor"]))
     d(_def("meter_frequency", "Grid frequency", DM, "freq",
-           hs="active_grid_frequency", fsp=f"{PWS}:10007",
+           hs="active_grid_frequency",
+           fsp=[f"{PWS}:10007", f"{PWS}:grid_frequency"],
            fs=[f"{FS_PWS}:grid_frequency", f"{FS_GM}:grid_frequency", f"{FS_RINV}:elec_freq"]))
     d(_def("grid_exported_energy", "Grid exported energy", DM, "energy",
            hs=["grid_exported_energy", "total_feed_in_to_grid",
                "total_negative_active_energy_built_in_energy",
                "total_negative_active_energy_external_energy"],
-           fsp=[f"{PWS}:10008", f"{PWS}:11116", f"{EMMA}:11116"],
+           fsp=[f"{PWS}:10008", f"{PWS}:11116", f"{EMMA}:11116",
+                f"{PWS}:positive_active_energy", f"{EMMA}:reverse_active_energy"],
            icon="mdi:transmission-tower-import",
            fs=[f"{FS_PWS}:reverse_active_cap", f"{FS_GM}:reverse_active_cap"]))
     d(_def("grid_imported_energy", "Grid imported energy", DM, "energy",
            hs=["grid_accumulated_energy", "total_supply_from_grid",
                "total_positive_active_energy_built_in_energy",
                "total_positive_active_energy_external_energy"],
-           fsp=[f"{PWS}:10009", f"{PWS}:11115", f"{EMMA}:11115"],
+           fsp=[f"{PWS}:10009", f"{PWS}:11115", f"{EMMA}:11115",
+                f"{PWS}:negative_active_energy", f"{EMMA}:forward_active_energy"],
            icon="mdi:transmission-tower-export",
            fs=[f"{FS_PWS}:active_cap", f"{FS_GM}:active_cap"]))
     d(_def("meter_reactive_energy", "Reactive energy", DM, "reactive_energy",
            hs="grid_accumulated_reactive_power", icon="mdi:counter", diagnostic=True))
     for ph, (hsv, fspv, hsc, fspc, hsp, fspp) in {
         "a": ("grid_a_voltage",
-              [f"{PWS}:10002", f"{PWS}:11204", f"{PWS}:2101256", f"{EMMA}:11204"],
+              [f"{PWS}:10002", f"{PWS}:11204", f"{PWS}:2101256", f"{EMMA}:11204",
+               f"{PWS}:phase_a_voltage", f"{EMMA}:phase_a_voltage"],
               "active_grid_a_current",
-              [f"{PWS}:10003", f"{PWS}:2101268", f"{EMMA}:10009"],
+              [f"{PWS}:10003", f"{PWS}:2101268", f"{EMMA}:10009",
+               f"{PWS}:phase_a_current", f"{EMMA}:phase_a_current"],
               "active_grid_a_power",
-              [f"{PWS}:10019", f"{PWS}:2101281", f"{EMMA}:11209"]),
+              [f"{PWS}:10019", f"{PWS}:2101281", f"{EMMA}:11209",
+               f"{PWS}:phase_a_active_power", f"{PWS}:dtsu_phase_a_active_power",
+               f"{EMMA}:active_power_pa"]),
         "b": ("grid_b_voltage",
-              [f"{PWS}:10010", f"{PWS}:11205", f"{PWS}:2101257", f"{EMMA}:11205"],
+              [f"{PWS}:10010", f"{PWS}:11205", f"{PWS}:2101257", f"{EMMA}:11205",
+               f"{PWS}:phase_b_voltage", f"{EMMA}:phase_b_voltage"],
               "active_grid_b_current",
-              [f"{PWS}:10012", f"{PWS}:2101269", f"{EMMA}:10010"],
+              [f"{PWS}:10012", f"{PWS}:2101269", f"{EMMA}:10010",
+               f"{PWS}:phase_b_current", f"{EMMA}:phase_b_current"],
               "active_grid_b_power",
-              [f"{PWS}:10020", f"{PWS}:2101282", f"{EMMA}:11210"]),
+              [f"{PWS}:10020", f"{PWS}:2101282", f"{EMMA}:11210",
+               f"{PWS}:phase_b_active_power", f"{PWS}:dtsu_phase_b_active_power",
+               f"{EMMA}:active_power_pb"]),
         "c": ("grid_c_voltage",
-              [f"{PWS}:10011", f"{PWS}:11206", f"{PWS}:2101264", f"{EMMA}:11206"],
+              [f"{PWS}:10011", f"{PWS}:11206", f"{PWS}:2101264", f"{EMMA}:11206",
+               f"{PWS}:phase_c_voltage", f"{EMMA}:phase_c_voltage"],
               "active_grid_c_current",
-              [f"{PWS}:10013", f"{PWS}:2101270", f"{EMMA}:10011"],
+              [f"{PWS}:10013", f"{PWS}:2101270", f"{EMMA}:10011",
+               f"{PWS}:phase_c_current", f"{EMMA}:phase_c_current"],
               "active_grid_c_power",
-              [f"{PWS}:10021", f"{PWS}:2101283", f"{EMMA}:11211"]),
+              [f"{PWS}:10021", f"{PWS}:2101283", f"{EMMA}:11211",
+               f"{PWS}:phase_c_active_power", f"{PWS}:dtsu_phase_c_active_power",
+               f"{EMMA}:active_power_pc"]),
     }.items():
         d(_def(f"meter_phase_{ph}_voltage", f"Phase {ph.upper()} voltage",
                DM, "voltage", hs=hsv, fsp=fspv,
@@ -366,66 +401,77 @@ def _build() -> list[HubSensorDef]:
                DM, "power", hs=hsp, fsp=fspp,
                fs=[f"{FS_PWS}:active_power_{ph}", f"{FS_GM}:active_power_{ph}"]))
     d(_def("meter_line_voltage_a_b", "Line voltage A-B", DM, "voltage",
-           hs="active_grid_a_b_voltage", fsp=f"{PWS}:2101252",
+           hs="active_grid_a_b_voltage",
+           fsp=[f"{PWS}:2101252", f"{PWS}:ab_line_voltage"],
            fs=[f"{FS_PWS}:ab_u", f"{FS_GM}:ab_u"]))
     d(_def("meter_line_voltage_b_c", "Line voltage B-C", DM, "voltage",
-           hs="active_grid_b_c_voltage", fsp=f"{PWS}:2101253",
+           hs="active_grid_b_c_voltage",
+           fsp=[f"{PWS}:2101253", f"{PWS}:bc_line_voltage"],
            fs=[f"{FS_PWS}:bc_u", f"{FS_GM}:bc_u"]))
     d(_def("meter_line_voltage_c_a", "Line voltage C-A", DM, "voltage",
-           hs="active_grid_c_a_voltage", fsp=f"{PWS}:2101254",
+           hs="active_grid_c_a_voltage",
+           fsp=[f"{PWS}:2101254", f"{PWS}:ca_line_voltage"],
            fs=[f"{FS_PWS}:ca_u", f"{FS_GM}:ca_u"]))
     d(_def("meter_rs485_port_mode", "RS485-2 port mode", DM, "text",
-           fsp=f"{PWS}:230700283", diagnostic=True))
+           fsp=[f"{PWS}:230700283", f"{PWS}:rs485_2_port_mode"], diagnostic=True))
     d(_def("meter_wifi_signal_strength", "WiFi signal strength", DM, "text",
-           fsp=f"{PWS}:15101", icon="mdi:wifi", diagnostic=True))
+           fsp=[f"{PWS}:15101", f"{PWS}:wifi_signal_strength"],
+           icon="mdi:wifi", diagnostic=True))
     d(_def("meter_signal_strength", "Signal strength", DM, "text",
-           fsp=f"{PWS}:15102", icon="mdi:signal", diagnostic=True))
+           fsp=[f"{PWS}:15102", f"{PWS}:signal_strength"],
+           icon="mdi:signal", diagnostic=True))
     d(_def("meter_communication_status", "Communication status", DM, "text",
-           fsp=[f"{PWS}:2101249", f"{PWS}:2101602"], icon="mdi:lan-connect", diagnostic=True))
-    d(_def("meter_iacmeter", "iAcMeter", DM, "text", fsp=f"{PWS}:2101600", diagnostic=True))
+           fsp=[f"{PWS}:2101249", f"{PWS}:2101602",
+                f"{PWS}:communication_status", f"{PWS}:comm_status"],
+           icon="mdi:lan-connect", diagnostic=True))
+    d(_def("meter_iacmeter", "iAcMeter", DM, "text",
+           fsp=[f"{PWS}:2101600", f"{PWS}:iacmeter"], diagnostic=True))
     d(_def("meter_iacmeter_ip", "iAcMeter IP", DM, "text",
-           fsp=f"{PWS}:2101601", icon="mdi:ip-network", diagnostic=True))
+           fsp=[f"{PWS}:2101601", f"{PWS}:iacmeter_ip"],
+           icon="mdi:ip-network", diagnostic=True))
     d(_def("meter_iacmeter_mode", "iAcMeter mode", DM, "text",
-           fsp=f"{PWS}:2101605", diagnostic=True))
+           fsp=[f"{PWS}:2101605", f"{PWS}:iacmeter_mode"], diagnostic=True))
     d(_def("meter_data_source", "Meter data source", DM, "text",
-           fsp=f"{PWS}:2101606", diagnostic=True))
+           fsp=[f"{PWS}:2101606", f"{PWS}:meter_data_source"], diagnostic=True))
 
     # ---------------- Battery (system) ----------------
     d(_def("battery_soc", "State of charge", DB, "battery",
            hs=["storage_state_of_capacity", "state_of_capacity"],
-           fsp=f"{BAT}:10006",
+           fsp=[f"{BAT}:10006", f"{BAT}:37004"],
            fs=[f"{FS_BAT}:battery_soc"]))
     d(_def("battery_power", "Charge/discharge power", DB, "power",
            hs=["storage_charge_discharge_power", "battery_charge_discharge_power"],
-           fsp=f"{BAT}:10004",
+           fsp=[f"{BAT}:10004", f"{BAT}:37001"],
            icon="mdi:battery-charging",
            fs=[f"{FS_BAT}:ch_discharge_power"]))
     d(_def("battery_charged_today", "Charged today", DB, "energy",
            hs=["storage_current_day_charge_capacity", "energy_charged_today"],
-           fsp=f"{BAT}:10001",
+           fsp=[f"{BAT}:10001", f"{BAT}:37015"],
            icon="mdi:battery-plus",
            fs=[f"{FS_BAT}:charge_cap"]))
     d(_def("battery_discharged_today", "Discharged today", DB, "energy",
            hs=["storage_current_day_discharge_capacity", "energy_discharged_today"],
-           fsp=f"{BAT}:10002",
+           fsp=[f"{BAT}:10002", f"{BAT}:37016"],
            icon="mdi:battery-minus",
            fs=[f"{FS_BAT}:discharge_cap"]))
     d(_def("battery_total_charge", "Total charge", DB, "energy",
-           hs=["storage_total_charge", "total_charged_energy"]))
+           hs=["storage_total_charge", "total_charged_energy"],
+           fsp=f"{BAT}:37007"))
     d(_def("battery_total_discharge", "Total discharge", DB, "energy",
-           hs=["storage_total_discharge", "total_discharged_energy"]))
+           hs=["storage_total_discharge", "total_discharged_energy"],
+           fsp=f"{BAT}:37008"))
     d(_def("battery_status", "Status", DB, "text",
-           hs="storage_running_status", fsp=f"{BAT}:10003",
+           hs="storage_running_status", fsp=[f"{BAT}:10003", f"{BAT}:37000"],
            icon="mdi:battery-heart-variant",
            fs=[f"{FS_BAT}:battery_status"], diagnostic=True))
     d(_def("battery_bus_voltage", "Bus voltage", DB, "voltage",
-           hs="storage_bus_voltage", fsp=f"{BAT}:10005",
+           hs="storage_bus_voltage", fsp=[f"{BAT}:10005", f"{BAT}:37003"],
            fs=[f"{FS_BAT}:busbar_u"]))
     d(_def("battery_bus_current", "Bus current", DB, "current",
            hs="storage_bus_current"))
     d(_def("battery_rated_capacity", "Rated capacity", DB, "energy_storage",
            hs=["storage_rated_capacity", "rated_ess_capacity"],
-           fsp=f"{BAT}:10013",
+           fsp=[f"{BAT}:10013", f"{BAT}:47086"],
            icon="mdi:battery-high", diagnostic=True))
     d(_def("battery_max_charge_power", "Maximum charge power", DB, "power",
            hs="storage_maximum_charge_power",
@@ -513,44 +559,78 @@ def _build() -> list[HubSensorDef]:
         ("total_charge", "Total charge", "energy",
          "storage_unit_{u}_battery_pack_{p}_total_charge"),
     ]
+    # FSP v3 semantic module keys (generated from "[Module N] ..." signal names)
+    fsp_unit_sem = {
+        u: {
+            "status": f"module_{u}_working_status",
+            "soc": f"module_{u}_soc",
+            "power": f"module_{u}_charge_and_discharge_power",
+            "temp": f"module_{u}_internal_temperature",
+            "charged_today": f"module_{u}_daily_charge_energy",
+            "discharged_today": f"module_{u}_daily_discharge_energy",
+            "total_discharge": f"module_{u}_total_discharge_energy",
+            "bus_v": f"module_{u}_bus_voltage",
+            "bus_i": f"module_{u}_bus_current",
+            "fe": f"module_{u}_fe_connection",
+            "total_charge": f"module_{u}_total_charge_energy",
+        }
+        for u in (1, 2)
+    }
+    # FSP v3 semantic pack keys (generated from "[Battery pack N] ...")
+    fsp_pack_sem = {
+        "status": "operating_status",
+        "voltage": "voltage",
+        "power": "charge_discharge_power",
+        "max_temperature": "maximum_temperature",
+        "min_temperature": "minimum_temperature",
+        "soc": "soc",
+        "total_discharge": "total_discharge_energy",
+        "health_check": "battery_health_check",
+        "heating_status": "heating_status",
+        "current": "current",
+    }
     unit_devices = {1: DEVICE_BATTERY_UNIT_1, 2: DEVICE_BATTERY_UNIT_2}
     for u in (1, 2):
         dev = unit_devices[u]
         pref = f"battery_unit_{u}"
         sig = fsp_unit[u]
+        sem = fsp_unit_sem[u]
+
+        def unit_fsp(field, sig=sig, sem=sem):
+            return [f"{BAT}:{sig[field]}", f"{BAT}:{sem[field]}"]
         d(_def(f"{pref}_working_mode", "Working mode", dev, "text",
                hs=f"storage_unit_{u}_working_mode_b", icon="mdi:battery-sync"))
         d(_def(f"{pref}_charged_today", "Charged today", dev, "energy",
                hs=f"storage_unit_{u}_current_day_charge_capacity",
-               fsp=f"{BAT}:{sig['charged_today']}", icon="mdi:battery-plus"))
+               fsp=unit_fsp("charged_today"), icon="mdi:battery-plus"))
         d(_def(f"{pref}_discharged_today", "Discharged today", dev, "energy",
                hs=f"storage_unit_{u}_current_day_discharge_capacity",
-               fsp=f"{BAT}:{sig['discharged_today']}", icon="mdi:battery-minus"))
+               fsp=unit_fsp("discharged_today"), icon="mdi:battery-minus"))
         d(_def(f"{pref}_bus_current", "Bus current", dev, "current",
-               hs=f"storage_unit_{u}_bus_current", fsp=f"{BAT}:{sig['bus_i']}"))
+               hs=f"storage_unit_{u}_bus_current", fsp=unit_fsp("bus_i")))
         d(_def(f"{pref}_bus_voltage", "Bus voltage", dev, "voltage",
-               hs=f"storage_unit_{u}_bus_voltage", fsp=f"{BAT}:{sig['bus_v']}"))
+               hs=f"storage_unit_{u}_bus_voltage", fsp=unit_fsp("bus_v")))
         d(_def(f"{pref}_temperature", "Temperature", dev, "temp",
                hs=f"storage_unit_{u}_battery_temperature",
-               fsp=f"{BAT}:{sig['temp']}"))
+               fsp=unit_fsp("temp")))
         d(_def(f"{pref}_remaining_time", "Remaining charge/discharge time",
                dev, "minutes",
                hs=f"storage_unit_{u}_remaining_charge_dis_charge_time"))
         d(_def(f"{pref}_total_charge", "Total charge", dev, "energy",
                hs=f"storage_unit_{u}_total_charge",
-               fsp=f"{BAT}:{sig['total_charge']}"))
+               fsp=unit_fsp("total_charge")))
         d(_def(f"{pref}_total_discharge", "Total discharge", dev, "energy",
                hs=f"storage_unit_{u}_total_discharge",
-               fsp=f"{BAT}:{sig['total_discharge']}"))
+               fsp=unit_fsp("total_discharge")))
         d(_def(f"{pref}_soc", "State of charge", dev, "battery",
                hs=f"storage_unit_{u}_state_of_capacity",
-               fsp=f"{BAT}:{sig['soc']}"))
+               fsp=unit_fsp("soc")))
         d(_def(f"{pref}_status", "Status", dev, "text",
                hs=f"storage_unit_{u}_running_status",
-               fsp=f"{BAT}:{sig['status']}", icon="mdi:battery-heart-variant"))
+               fsp=unit_fsp("status"), icon="mdi:battery-heart-variant"))
         d(_def(f"{pref}_power", "Charge/discharge power", dev, "power",
                hs=f"storage_unit_{u}_charge_discharge_power",
-               fsp=f"{BAT}:{sig['power']}", icon="mdi:battery-charging"))
+               fsp=unit_fsp("power"), icon="mdi:battery-charging"))
         d(_def(f"{pref}_no", "No.", dev, "text",
                hs=f"storage_unit_{u}_no", fsp=f"{BAT}:{sig['no']}"))
         d(_def(f"{pref}_sn", "Serial number", dev, "text",
@@ -559,17 +639,21 @@ def _build() -> list[HubSensorDef]:
                hs=f"storage_unit_{u}_software_version",
                fsp=f"{BAT}:{sig['sw']}"))
         d(_def(f"{pref}_fe_connection", "FE connection", dev, "text",
-               fsp=f"{BAT}:{sig['fe']}", icon="mdi:lan-connect"))
+               fsp=unit_fsp("fe"), icon="mdi:lan-connect"))
         if u == 1:
             d(_def(f"{pref}_soh_calibration", "SOH calibration", dev, "text",
                    hs="storage_unit_soh_calibration_status"))
         for p in (1, 2, 3):
             for f_key, f_name, f_kind, hs_tpl in pack_fields:
                 hs_reg = hs_tpl.format(u=u, p=p) if hs_tpl else None
-                fsp_sig = (
-                    f"{BAT}:{fsp_pack[u][f_key][p - 1]}"
-                    if f_key in fsp_pack[u] else None
-                )
+                fsp_patterns = []
+                if f_key in fsp_pack[u]:
+                    fsp_patterns.append(f"{BAT}:{fsp_pack[u][f_key][p - 1]}")
+                if f_key in fsp_pack_sem:
+                    fsp_patterns.append(
+                        f"{BAT}:module_{u}_bp_{p}_{fsp_pack_sem[f_key]}"
+                    )
+                fsp_sig = fsp_patterns or None
                 if not hs_reg and not fsp_sig:
                     continue
                 d(_def(f"{pref}_pack_{p}_{f_key}", f"Pack {p} {f_name.lower()}",
@@ -628,34 +712,34 @@ def _build() -> list[HubSensorDef]:
     # Enumerations are mapped as plain text: the hub does not carry the
     # source option list, and an ENUM device class without options is invalid.
     d(_def("emma_peak_power", "Peak power", DE, "power",
-           fsp=f"{EMMA}:230700179", icon="mdi:speedometer"))
+           fsp=[f"{EMMA}:230700179", f"{EMMA}:peak_power"], icon="mdi:speedometer"))
     d(_def("emma_peak_shaving_mode", "Peak shaving mode", DE, "text",
-           fsp=f"{EMMA}:230700177", icon="mdi:chart-sankey", diagnostic=True))
+           fsp=[f"{EMMA}:230700177", f"{EMMA}:peak_shaving"], icon="mdi:chart-sankey", diagnostic=True))
     d(_def("emma_peak_shaving_backup_soc", "Peak shaving backup SOC", DE,
-           "percent", fsp=f"{EMMA}:230700178", icon="mdi:battery-lock",
+           "percent", fsp=[f"{EMMA}:230700178", f"{EMMA}:backup_power_soc_for_peak_shaving"], icon="mdi:battery-lock",
            diagnostic=True))
     d(_def("emma_working_mode", "Working mode", DE, "text",
-           fsp=f"{EMMA}:21021", icon="mdi:cog-sync", diagnostic=True))
+           fsp=[f"{EMMA}:21021", f"{EMMA}:working_mode"], icon="mdi:cog-sync", diagnostic=True))
     d(_def("emma_active_power_control_mode", "Active power control mode", DE,
-           "text", fsp=f"{EMMA}:21115", icon="mdi:car-speed-limiter",
+           "text", fsp=[f"{EMMA}:21115", f"{EMMA}:active_power_control_mode"], icon="mdi:car-speed-limiter",
            diagnostic=True))
     d(_def("emma_max_grid_feed_in_power", "Maximum grid feed-in power", DE,
-           "power", fsp=f"{EMMA}:21098",
+           "power", fsp=[f"{EMMA}:21098", f"{EMMA}:max_grid_feed_in_power"],
            icon="mdi:transmission-tower-import", diagnostic=True))
     d(_def("emma_max_mains_power", "Maximum mains power", DE, "power",
-           fsp=f"{EMMA}:230700200", icon="mdi:transmission-tower-export",
+           fsp=[f"{EMMA}:230700200", f"{EMMA}:maximum_mains_power"], icon="mdi:transmission-tower-export",
            diagnostic=True))
     d(_def("emma_allowed_ac_charge_power", "Allowed AC charge power", DE,
-           "power", fsp=f"{EMMA}:21110", icon="mdi:battery-arrow-up",
+           "power", fsp=[f"{EMMA}:21110", f"{EMMA}:allowed_ac_charge_power"], icon="mdi:battery-arrow-up",
            diagnostic=True))
     d(_def("emma_charge_from_ac", "Charge from AC", DE, "text",
-           fsp=f"{EMMA}:230700278", icon="mdi:battery-charging-outline",
+           fsp=[f"{EMMA}:230700278", f"{EMMA}:charge_from_ac"], icon="mdi:battery-charging-outline",
            diagnostic=True))
     d(_def("emma_grid_charge_cutoff_soc", "Grid charge cutoff SOC", DE,
-           "percent", fsp=f"{EMMA}:230700279", icon="mdi:battery-sync",
+           "percent", fsp=[f"{EMMA}:230700279", f"{EMMA}:grid_charge_cutoff_soc"], icon="mdi:battery-sync",
            diagnostic=True))
     d(_def("emma_pv_power_priority", "PV power priority", DE, "text",
-           fsp=f"{EMMA}:230700180",
+           fsp=[f"{EMMA}:230700180", f"{EMMA}:pv_power_priority"],
            icon="mdi:solar-power-variant-outline", diagnostic=True))
     # fmt: on
 
