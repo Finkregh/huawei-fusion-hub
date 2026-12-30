@@ -78,7 +78,7 @@ def _as_float(resolved) -> float | None:
         return None
     try:
         return float(resolved.value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -920,7 +920,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         raw = state.state
         try:
             value = float(raw)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return raw  # non-numeric passthrough (e.g. status strings)
 
         src_unit = state.attributes.get("unit_of_measurement")
