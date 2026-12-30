@@ -12,16 +12,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.device_registry import DeviceEntryType
 
-from .const import (
-    DEVICE_HUB,
-    DEVICE_NAMES,
-    DOMAIN,
-    ISSUE_ENTITY_ID_DRIFT,
-    ISSUE_FSP_V2_MIGRATION,
-    SOURCE_FUSION_SOLAR_PLUS,
-)
+from .const import DEVICE_HUB, DEVICE_NAMES, DOMAIN, ISSUE_ENTITY_ID_DRIFT
 from .coordinator import HubCoordinator
-from .fsp import is_legacy_fsp_entry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,7 +45,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     _async_check_entity_id_drift(hass, entry)
-    _async_check_fsp_legacy_entries(hass)
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
@@ -108,39 +99,6 @@ def _async_check_entity_id_drift(hass: HomeAssistant, entry: ConfigEntry) -> Non
             "entities": "\n".join(f"- `{item}`" for item in drifted),
         },
         learn_more_url="https://github.com/giorgioparri/huawei-fusion-hub#entity-ids",
-    )
-
-
-@callback
-def _async_check_fsp_legacy_entries(hass: HomeAssistant) -> None:
-    """Raise a repair while FusionSolarPlus v2 entries still await migration."""
-    legacy = [
-        entry
-        for entry in hass.config_entries.async_entries(SOURCE_FUSION_SOLAR_PLUS)
-        if is_legacy_fsp_entry(entry.data)
-    ]
-    if not legacy:
-        ir.async_delete_issue(hass, DOMAIN, ISSUE_FSP_V2_MIGRATION)
-        return
-
-    _LOGGER.warning(
-        "%d legacy FusionSolarPlus v2 config entr(ies) are awaiting migration",
-        len(legacy),
-    )
-    ir.async_create_issue(
-        hass,
-        DOMAIN,
-        ISSUE_FSP_V2_MIGRATION,
-        is_fixable=True,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key=ISSUE_FSP_V2_MIGRATION,
-        translation_placeholders={
-            "count": str(len(legacy)),
-            "entries": "\n".join(f"- `{item.title}`" for item in legacy),
-        },
-        learn_more_url=(
-            "https://github.com/giorgioparri/huawei-fusion-hub#fusionsolarplus-v3"
-        ),
     )
 
 

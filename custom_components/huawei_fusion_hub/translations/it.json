@@ -141,23 +141,6 @@
         }
       }
     },
-    "fsp_v2_migration_pending": {
-      "title": "Migrazione a FusionSolarPlus v3 in sospeso",
-      "fix_flow": {
-        "step": {
-          "init": {
-            "title": "Completa la migrazione di FusionSolarPlus",
-            "description": "Huawei Fusion Hub ha trovato {count} voci di configurazione FusionSolarPlus v2 che non possono caricarsi finché la migrazione non viene completata.\n\nApri **Impostazioni > Segnalazioni**, trova la migrazione FusionSolarPlus da v2 a v3 e completala. Lascia attiva **Mantieni i miei ID entità esistenti**. Huawei Fusion Hub continua a leggere FusionSolarPlus quando la voce pianta v3 è caricata.\n\n{entries}\n\nScegli **Ignora** per nascondere questa segnalazione; nessun valore cambia.",
-            "menu_options": {
-              "ignore": "Ignora"
-            }
-          }
-        },
-        "abort": {
-          "issue_ignored": "Segnalazione ignorata."
-        }
-      }
-    },
     "stale_hub_entities": {
       "title": "Entità hub senza sorgente dopo l'aggiornamento",
       "fix_flow": {

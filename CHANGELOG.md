@@ -9,7 +9,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Support for FusionSolarPlus v3. Device roles are inferred from the generated entity-key signatures (no plant names, serial numbers or hardware models), and both the v2 numeric signal ids and the v3 semantic keys are mapped with role-scoped matching so EMMA, Power Sensor, backup-box and inverter entities can never satisfy each other's fallback.
-- A repair issue appears while legacy FusionSolarPlus v2 config entries are still waiting for the FusionSolarPlus v2-to-v3 migration.
 - A repair issue lists Hub entities that no configured source can feed anymore (for example fields FusionSolarPlus v3 no longer publishes) and offers to remove those stale registry entries or ignore the issue, without deleting anything automatically.
 
 ### Fixed

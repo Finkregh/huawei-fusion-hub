@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 
 ROLE_BACKUP_BOX = "BackupBox"
 ROLE_BATTERY = "Battery"
@@ -268,13 +268,3 @@ def build_fsp_role_map(
         device_id: classify_fsp_role(model_by_device.get(device_id), keys)
         for device_id, keys in keys_by_device.items()
     }
-
-
-def is_legacy_fsp_entry(entry_data: Mapping[str, object]) -> bool:
-    """Return True for a FusionSolarPlus v2 per-device config entry.
-
-    This mirrors FusionSolarPlus v3's own ``is_v2_entry`` check: v2 entries
-    carry ``device_id`` and no ``login_type``; v3 entries are per plant and
-    carry ``login_type``.
-    """
-    return "device_id" in entry_data and "login_type" not in entry_data

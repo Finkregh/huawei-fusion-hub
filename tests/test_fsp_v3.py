@@ -14,10 +14,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"))
 
-from huawei_fusion_hub.const import (
-    ISSUE_FSP_V2_MIGRATION,
-    ISSUE_STALE_HUB_ENTITIES,
-)
+from huawei_fusion_hub.const import ISSUE_STALE_HUB_ENTITIES
 from huawei_fusion_hub.const import (
     SOURCE_FUSION_SOLAR_PLUS as FSP,
 )
@@ -32,11 +29,9 @@ from huawei_fusion_hub.fsp import (
     build_fsp_role_map,
     classify_fsp_orphan_unique_id,
     classify_fsp_role,
-    is_legacy_fsp_entry,
 )
 from huawei_fusion_hub.mapping import SENSOR_DEFS_BY_KEY
 from huawei_fusion_hub.repairs import (
-    IgnoreOnlyFlow,
     RemoveStaleHubEntitiesFlow,
     async_create_fix_flow,
 )
@@ -256,9 +251,7 @@ def _match(entities, hub_key):
     return HubCoordinator._match(SENSOR_DEFS_BY_KEY[hub_key], FSP, entities)
 
 
-def test_new_upgrade_repairs_have_custom_flows():
-    fsp_flow = asyncio.run(async_create_fix_flow(None, ISSUE_FSP_V2_MIGRATION, None))
-    assert isinstance(fsp_flow, IgnoreOnlyFlow)
+def test_the_stale_entities_repair_has_its_own_flow():
     stale_flow = asyncio.run(
         async_create_fix_flow(None, ISSUE_STALE_HUB_ENTITIES, {"entities": "sensor.a"})
     )
@@ -276,11 +269,6 @@ def test_legacy_v2_models_and_numeric_ids_still_work():
     assert classify_fsp_role("Power Sensor", ["10004"]) == ROLE_POWER_SENSOR
     assert classify_fsp_role("Plant", ["dailyEnergy"]) == ROLE_PLANT
     assert classify_fsp_role("SmartAssistant", ["11207", "21110"]) == ROLE_EMMA
-
-
-def test_is_legacy_fsp_entry_matches_v3_migration_contract():
-    assert is_legacy_fsp_entry({"device_id": "NE=1", "device_type": "Inverter"})
-    assert not is_legacy_fsp_entry({"login_type": "credentials", "plant_id": "NE=1"})
 
 
 def test_every_restored_canonical_sensor_matches_v3_unique_id():

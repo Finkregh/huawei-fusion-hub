@@ -105,23 +105,6 @@
       "title": "Entitäts-IDs des Hubs wurden umbenannt",
       "description": "{count} Entitäts-ID(s), die von Huawei Fusion Hub erstellt wurden, folgen nicht mehr der Benennung `hf_hub_*`, die die Integration vergibt:\n\n{entities}\n\nDie Entitäten funktionieren weiterhin, aber alles, was sie über ihre ursprüngliche ID anspricht – Templates, Automationen, Dashboards, Langzeitstatistiken, InfluxDB- oder Grafana-Abfragen – verweist jetzt auf einen Namen, der nicht existiert.\n\nDas passiert meist, wenn eine Entitäts-ID von Hand umbenannt wurde oder wenn **Entitäts-IDs neu erstellen** auf einem Hub-Gerät verwendet wurde, während ein benutzerdefinierter Name gesetzt war. Um einen Namen wiederherzustellen, öffne die Entitätseinstellungen und setze die Entitäts-ID auf den oben angezeigten erwarteten Wert zurück. Diese Meldung verschwindet beim nächsten Neustart oder Neuladen, sobald alle IDs wieder übereinstimmen.\n\nWenn die neuen Namen beabsichtigt sind, aktualisiere alles, was darauf verweist, und ignoriere diese Meldung."
     },
-    "fsp_v2_migration_pending": {
-      "title": "Migration zu FusionSolarPlus v3 steht aus",
-      "fix_flow": {
-        "step": {
-          "init": {
-            "title": "FusionSolarPlus-Migration abschließen",
-            "description": "Huawei Fusion Hub hat {count} alte FusionSolarPlus-v2-Konfigurationseinträge gefunden, die erst nach Abschluss der Migration geladen werden können.\n\nÖffne **Einstellungen > Reparaturen**, suche die Migration von FusionSolarPlus v2 auf v3 und schließe sie ab. Lasse **Meine vorhandenen Entitäts-IDs behalten** aktiviert. Huawei Fusion Hub liest FusionSolarPlus weiter, sobald der v3-Pflanzeneintrag geladen ist.\n\n{entries}\n\nWähle **Ignorieren**, um diese Meldung auszublenden; es werden keine Werte geändert.",
-            "menu_options": {
-              "ignore": "Ignorieren"
-            }
-          }
-        },
-        "abort": {
-          "issue_ignored": "Meldung ignoriert."
-        }
-      }
-    },
     "stale_hub_entities": {
       "title": "Hub-Entitäten haben nach dem Upgrade keine Quelle",
       "fix_flow": {

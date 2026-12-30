@@ -141,23 +141,6 @@
         }
       }
     },
-    "fsp_v2_migration_pending": {
-      "title": "FusionSolarPlus v3 migration is pending",
-      "fix_flow": {
-        "step": {
-          "init": {
-            "title": "Complete the FusionSolarPlus migration",
-            "description": "Huawei Fusion Hub found {count} legacy FusionSolarPlus v2 config entry/entries that cannot load until the migration is completed.\n\nOpen **Settings > Repairs**, find the FusionSolarPlus v2-to-v3 migration, and complete it. Leave **Keep my existing Entity IDs** enabled. Huawei Fusion Hub keeps reading FusionSolarPlus once the v3 plant entry is loaded.\n\n{entries}\n\nChoose **Ignore** to hide this issue; no values are changed.",
-            "menu_options": {
-              "ignore": "Ignore"
-            }
-          }
-        },
-        "abort": {
-          "issue_ignored": "Issue ignored."
-        }
-      }
-    },
     "stale_hub_entities": {
       "title": "Hub entities have no source after the upgrade",
       "fix_flow": {
