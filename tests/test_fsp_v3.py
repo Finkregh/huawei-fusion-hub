@@ -11,9 +11,11 @@ import asyncio
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components"))
 
+from huawei_fusion_hub import coordinator as coordinator_module
 from huawei_fusion_hub.const import ISSUE_STALE_HUB_ENTITIES
 from huawei_fusion_hub.const import (
     SOURCE_FUSION_SOLAR_PLUS as FSP,
@@ -249,6 +251,58 @@ def _build_fixture(devices=V3_DEVICES):
 
 def _match(entities, hub_key):
     return HubCoordinator._match(SENSOR_DEFS_BY_KEY[hub_key], FSP, entities)
+
+
+def _discover(devices, is_linked):
+    """Run a real discovery over a fake registry and return its candidates.
+
+    ``is_linked(device_id, key)`` says whether that entity still has its device.
+    Candidates are returned as unique_ids, which read better than entity ids.
+    """
+    entities = {}
+    models = {}
+    for device_id, model, _, keys in devices:
+        models[device_id] = SimpleNamespace(
+            model=model, identifiers={("fusionsolarplus", device_id)}
+        )
+        for key in keys:
+            entity_id = f"sensor.fsp_{len(entities)}"
+            entities[entity_id] = SimpleNamespace(
+                entity_id=entity_id,
+                unique_id=f"{device_id}_{key}",
+                platform=FSP,
+                domain="sensor",
+                device_id=device_id if is_linked(device_id, key) else None,
+                disabled_by=None,
+            )
+    coordinator = object.__new__(HubCoordinator)
+    coordinator.hass = None
+    coordinator.entry = SimpleNamespace(options={}, entry_id="hub")
+    coordinator.priority = [FSP]
+    coordinator.aggregate_controls = False
+    with (
+        patch.object(
+            coordinator_module.er,
+            "async_get",
+            return_value=SimpleNamespace(entities=entities),
+        ),
+        patch.object(
+            coordinator_module.dr,
+            "async_get",
+            return_value=SimpleNamespace(async_get=models.get),
+        ),
+        patch.object(HubCoordinator, "_report_disabled_candidates"),
+        patch.object(HubCoordinator, "_report_stale_entities"),
+    ):
+        coordinator.discover()
+    return {
+        key: entities[per_source[FSP]].unique_id
+        for key, per_source in coordinator.candidates.items()
+    }
+
+
+# Plant, inverter, battery and power sensor: an installation without EMMA
+PLANT_WITH_METER = [V3_DEVICES[index] for index in (0, 1, 2, 4)]
 
 
 def test_the_stale_entities_repair_has_its_own_flow():
@@ -512,6 +566,27 @@ def test_device_less_migrated_entities_classify_from_unambiguous_suffix():
     # Ambiguous keys and numeric legacy ids are never guessed.
     assert classify_fsp_orphan_unique_id("NE=1_phase_a_voltage") is None
     assert classify_fsp_orphan_unique_id("NE=1_10004") is None
+
+
+def test_losing_every_device_link_does_not_change_the_match():
+    # During the FusionSolarPlus migration the entities have no device for a
+    # while. The ambiguous total must not be replaced by its phase A value.
+    linked = _discover(PLANT_WITH_METER, lambda device_id, key: True)
+    orphans = _discover(PLANT_WITH_METER, lambda device_id, key: False)
+    assert linked["meter_active_power"] == "NE=100000005_active_power"
+    assert orphans["meter_active_power"] == "NE=100000005_active_power"
+    assert orphans == linked
+
+
+def test_an_orphan_takes_the_role_of_the_device_its_siblings_belong_to():
+    linked = _discover(PLANT_WITH_METER, lambda device_id, key: True)
+    partial = _discover(PLANT_WITH_METER, lambda device_id, key: key != "active_power")
+    assert partial == linked
+
+
+def test_orphans_with_only_ambiguous_keys_are_not_guessed():
+    devices = [("NE=1", None, None, ["active_power", "phase_a_voltage", "10004"])]
+    assert _discover(devices, lambda device_id, key: False) == {}
 
 
 def test_legacy_v2_numeric_and_model_matching_still_works():

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 ROLE_BACKUP_BOX = "BackupBox"
 ROLE_BATTERY = "Battery"
@@ -268,3 +268,44 @@ def build_fsp_role_map(
         device_id: classify_fsp_role(model_by_device.get(device_id), keys)
         for device_id, keys in keys_by_device.items()
     }
+
+
+def build_fsp_orphan_role_map(
+    records: Iterable[
+        tuple[str | None, str | None, str | None, Iterable[tuple[str, str]] | None]
+    ],
+    device_roles: Mapping[str | None, str | None],
+) -> dict[str, str]:
+    """Classify the device-less FSP entities, as ``{unique_id: role}``.
+
+    The unique_id still starts with the id of the lost device, so entities are
+    grouped by that prefix instead of being judged one key at a time. A group
+    takes the role of a sibling that is still linked, or the role its own keys
+    add up to. Numeric signal ids and ambiguous keys never decide a role, but
+    they do inherit the one of their group.
+    """
+    orphans: dict[str, set[str]] = defaultdict(set)
+    linked_roles: dict[str, str] = {}
+    for device_id, unique_id, _model, _identifiers in records:
+        if not unique_id:
+            continue
+        prefix, _, key = unique_id.partition("_")
+        if device_id is None:
+            orphans[prefix].add(key)
+        elif role := device_roles.get(device_id):
+            linked_roles[prefix] = role
+
+    result: dict[str, str] = {}
+    for prefix, keys in orphans.items():
+        telling = {
+            key
+            for key in keys
+            if not key.isdigit() and key.lower() not in _AMBIGUOUS_ROLE_KEYS
+        }
+        group_role = linked_roles.get(prefix) or classify_fsp_role(None, telling)
+        for key in keys:
+            unique_id = f"{prefix}_{key}"
+            role = group_role or classify_fsp_orphan_unique_id(unique_id)
+            if role:
+                result[unique_id] = role
+    return result

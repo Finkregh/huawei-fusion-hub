@@ -58,7 +58,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .derived import BatteryRuntimeEstimator
-from .fsp import build_fsp_role_map, classify_fsp_orphan_unique_id
+from .fsp import build_fsp_orphan_role_map, build_fsp_role_map
 from .mapping import (
     CONTROL_DEFS,
     SENSOR_DEFS,
@@ -302,7 +302,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
         # FusionSolarPlus v3 replaced the v2 device-type models with
         # hardware models, so derive each FSP device's role from the shape
         # of its generated unique_id keys instead.
-        fsp_roles = self._fsp_role_map(registry, device_registry)
+        fsp_roles, fsp_orphan_roles = self._fsp_role_maps(registry, device_registry)
         by_source: dict[str, list[tuple[er.RegistryEntry, str]]] = {
             s: [] for s in self.priority
         }
@@ -311,7 +311,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                 if entity.platform == SOURCE_FUSION_SOLAR_PLUS:
                     model = (
                         fsp_roles.get(entity.device_id)
-                        or classify_fsp_orphan_unique_id(entity.unique_id)
+                        or fsp_orphan_roles.get(entity.unique_id)
                         or ""
                     )
                 else:
@@ -361,7 +361,7 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                     if entity.platform == SOURCE_FUSION_SOLAR_PLUS:
                         model = (
                             fsp_roles.get(entity.device_id)
-                            or classify_fsp_orphan_unique_id(entity.unique_id)
+                            or fsp_orphan_roles.get(entity.unique_id)
                             or ""
                         )
                     else:
@@ -397,8 +397,14 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
             len(self.control_candidates),
         )
 
-    def _fsp_role_map(self, registry, device_registry) -> dict[str | None, str | None]:
-        """Infer one FusionSolarPlus role per FSP device from its entity keys."""
+    def _fsp_role_maps(
+        self, registry, device_registry
+    ) -> tuple[dict[str | None, str | None], dict[str, str]]:
+        """Infer the FusionSolarPlus roles from the entity keys.
+
+        Returns one role per FSP device, and one per unique_id for the entities
+        that have no device, as happens while FusionSolarPlus migrates to v3.
+        """
         records = []
         for entity in registry.entities.values():
             if entity.platform != SOURCE_FUSION_SOLAR_PLUS or entity.domain != "sensor":
@@ -416,7 +422,8 @@ class HubCoordinator(DataUpdateCoordinator[dict[str, ResolvedValue]]):
                     device.identifiers if device else None,
                 )
             )
-        return build_fsp_role_map(records)
+        roles = build_fsp_role_map(records)
+        return roles, build_fsp_orphan_role_map(records, roles)
 
     @staticmethod
     def _match(
